@@ -1,0 +1,114 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JEE Main Percentile & Rank Predictor</title>
+<style>
+body{
+ font-family:Arial, Helvetica, sans-serif;
+ background:linear-gradient(135deg,#0f172a,#020617);
+ color:white;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ height:100vh;
+ margin:0;
+}.card{ background:#1e293b; padding:30px; border-radius:18px; width:360px; box-shadow:0 15px 40px rgba(0,0,0,0.5); }
+
+h1{ text-align:center; font-size:22px; margin-bottom:20px; }
+
+label{ font-size:14px; }
+
+input,select,button{ width:100%; padding:10px; margin-top:8px; margin-bottom:12px; border-radius:8px; border:none; font-size:14px; }
+
+button{ background:#22c55e; color:black; font-weight:bold; cursor:pointer; }
+
+button:hover{ background:#16a34a; }
+
+.result{ margin-top:15px; font-size:16px; text-align:center; line-height:1.6; } </style>
+
+</head><body><div class="card">
+<h1>JEE Main Predictor</h1><label>Enter Marks (0‑300)</label> <input id="marks" type="number" placeholder="Example: 170">
+
+<label>Select Shift</label> <select id="shift">
+
+<option value="23S2">23 Jan Shift 2 (Tough)</option>
+<option value="21S1">21 Jan Shift 1</option>
+<option value="22S2">22 Jan Shift 2</option>
+<option value="22S1">22 Jan Shift 1</option>
+<option value="24S2">24 Jan Shift 2</option>
+<option value="28S1">28 Jan Shift 1</option>
+<option value="28S2">28 Jan Shift 2 (Easy)</option>
+<option value="24S1">24 Jan Shift 1 (Easy)</option>
+</select><button onclick="predict()">Predict</button>
+
+<div class="result" id="result"></div></div><script>
+
+const data={
+ "23S2":{99:158,98:142,97:130,95:101,90:78},
+ "21S1":{99:162,98:148,97:136,95:110,90:85},
+ "22S2":{99:165,98:150,97:138,95:108,90:82},
+ "22S1":{99:168,98:152,97:140,95:112,90:87},
+ "24S2":{99:170,98:155,97:145,95:120,90:90},
+ "28S1":{99:165,98:150,97:140,95:115,90:88},
+ "28S2":{99:190,98:175,97:162,95:142,90:110},
+ "24S1":{99:195,98:175,97:162,95:150,90:115}
+};
+
+function interpolate(m,x1,x2,y1,y2){
+ return y1+(m-x1)*(y2-y1)/(x2-x1);
+}
+
+function predict(){
+
+let marks=parseFloat(document.getElementById("marks").value);
+let shift=document.getElementById("shift").value;
+let d=data[shift];
+
+if(isNaN(marks)||marks<0||marks>300){
+ document.getElementById("result").innerHTML="Enter valid marks";
+ return;
+}
+
+let p;
+
+if(marks>=d[99]){
+ p=interpolate(marks,d[99],300,99,100);
+}
+else if(marks>=d[98]){
+ p=interpolate(marks,d[98],d[99],98,99);
+}
+else if(marks>=d[97]){
+ p=interpolate(marks,d[97],d[98],97,98);
+}
+else if(marks>=d[95]){
+ p=interpolate(marks,d[95],d[97],95,97);
+}
+else if(marks>=d[90]){
+ p=interpolate(marks,d[90],d[95],90,95);
+}
+else{
+ p=interpolate(marks,0,d[90],60,90);
+}
+
+p=parseFloat(p.toFixed(2));
+
+let candidates=1000000;
+let rank=Math.round((100-p)/100*candidates);
+
+
+let text="Predicted Percentile: <b>"+p+"</b><br>"+
+"Expected Rank: <b>"+rank+"</b><br>";
+
+if(p>=99) text+="Great chance for good NITs";
+else if(p>=97) text+="Possible lower NIT / good IIIT";
+else if(p>=95) text+="Good state colleges";
+else text+="Need improvement for top colleges";
+
+
+ document.getElementById("result").innerHTML=text;
+
+}
+
+</script></body>
+</html>
